@@ -1,0 +1,282 @@
+<!--
+Program name: homework4.html
+Author: Fatima Qureshi
+Date created: 2/24/2026
+Date last edited: 2026
+Version: 4.0
+Description: ABC Medical patient registration form.
+             Builds on HW3. New features: Fetch API, iFrame,
+             fixed header/footer, cookies, local storage.
+-->
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Patient Registration</title>
+	<link href="style.css" rel="stylesheet">
+	<script src="validation.js"></script>
+	<style>
+		#fixed-header {
+			position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+			background-color: #cce0ff; padding: 10px; text-align: center;
+			border-bottom: 2px solid #004488; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+		}
+		#fixed-header h1 { font-family: Georgia, serif; color: #004488; margin: 0; }
+		#welcome-msg  { font-size: 0.9em; font-style: italic; color: #004488; }
+		#not-you-wrap { font-size: 0.85em; }
+		#not-you-wrap a { color: #004488; }
+		#fixed-footer {
+			position: fixed; bottom: 0; left: 0; right: 0; z-index: 999;
+			background-color: #004488; color: white;
+			padding: 10px; text-align: center; font-size: 0.85em;
+		}
+		body { padding-top: 115px; padding-bottom: 60px; }
+		#iframe-section {
+			max-width: 780px; margin: 0 auto 18px auto;
+			border: 1px solid #aac; border-radius: 6px;
+			padding: 12px 16px; background: #fff;
+		}
+		#iframe-section h3 { color: #004488; margin-bottom: 6px; }
+		iframe { width: 100%; height: 260px; border: 1px solid #aab; border-radius: 4px; }
+	</style>
+</head>
+ 
+<body onload="pageLoad()">
+ 
+<!-- FIXED HEADER: stays on screen while scrolling (content protection #1) -->
+<div id="fixed-header">
+	<img src="logo.png" width="55" alt="ABC Medical Logo">
+	<h1>ABC Medical</h1>
+	Today is: <span id="date"></span>
+	<div id="welcome-msg">Loading...</div>
+	<div id="not-you-wrap"></div>
+</div>
+ 
+<!-- iFRAME: external health resource (different from fixed header/footer) -->
+<div id="iframe-section">
+	<h3>📋 Health Resource – MedlinePlus</h3>
+	<iframe src="https://medlineplus.gov/" title="MedlinePlus Health Information" allowfullscreen></iframe>
+</div>
+ 
+<h2>Patient Registration Form</h2>
+<p style="text-align:center; font-size:0.85em; color:#555;">Fields marked with * are required.</p>
+ 
+<form id="regForm" action="thankyou.html" onsubmit="return handleSubmit()">
+<table border="0">
+ 
+	<!-- BLOCK 1: Personal Info -->
+	<tr><td colspan="6" class="section-header">Block 1 - Personal Information</td></tr>
+	<tr>
+		<td>* First Name:</td>
+		<td>
+			<input type="text" id="firstName" name="firstName" maxlength="30" required
+				onblur="validateFirstName(); saveField('firstName');">
+			<br><span class="error-msg" id="err-firstName"></span>
+		</td>
+		<td>MI:</td>
+		<td>
+			<input type="text" id="mi" name="mi" maxlength="1" size="3"
+				onblur="validateMI(); saveField('mi');">
+			<br><span class="error-msg" id="err-mi"></span>
+		</td>
+		<td>* Last Name:</td>
+		<td>
+			<input type="text" id="lastName" name="lastName" maxlength="30" required
+				onblur="validateLastName(); saveField('lastName');">
+			<br><span class="error-msg" id="err-lastName"></span>
+		</td>
+	</tr>
+	<tr>
+		<td>* Date of Birth:</td>
+		<td>
+			<input type="date" id="dob" name="dob" required
+				onblur="validateDOB(); saveField('dob');">
+			<br><span class="error-msg" id="err-dob"></span>
+		</td>
+		<td>* SSN:</td>
+		<td colspan="3">
+			<input type="password" id="ssn" name="ssn" maxlength="11" required
+				placeholder="123-45-6789" oninput="formatSSN();" onblur="validateSSN();">
+			<br><span class="error-msg" id="err-ssn"></span>
+		</td>
+	</tr>
+ 
+	<!-- BLOCK 2: Contact Info -->
+	<tr><td colspan="6" class="section-header">Block 2 - Contact Information</td></tr>
+	<tr>
+		<td>* Email:</td>
+		<td colspan="2">
+			<input type="email" id="email" name="email" required
+				onblur="validateEmail(); saveField('email');">
+			<br><span class="error-msg" id="err-email"></span>
+		</td>
+		<td>* Phone:</td>
+		<td colspan="2">
+			<input type="tel" id="phone" name="phone" required placeholder="000-000-0000"
+				oninput="formatPhone();" onblur="validatePhone(); saveField('phone');">
+			<br><span class="error-msg" id="err-phone"></span>
+		</td>
+	</tr>
+ 
+	<!-- BLOCK 3: Address -->
+	<tr><td colspan="6" class="section-header">Block 3 - Address</td></tr>
+	<tr>
+		<td>* Address Line 1:</td>
+		<td colspan="5">
+			<input type="text" id="addr1" name="addr1" minlength="2" maxlength="30" required
+				onblur="validateAddr1(); saveField('addr1');">
+			<br><span class="error-msg" id="err-addr1"></span>
+		</td>
+	</tr>
+	<tr>
+		<td>Address Line 2:</td>
+		<td colspan="5">
+			<input type="text" id="addr2" name="addr2" maxlength="30"
+				onblur="validateAddr2(); saveField('addr2');">
+			<br><span class="error-msg" id="err-addr2"></span>
+		</td>
+	</tr>
+	<tr>
+		<td>* City:</td>
+		<td>
+			<input type="text" id="city" name="city" minlength="2" maxlength="30" required
+				onblur="validateCity(); saveField('city');">
+			<br><span class="error-msg" id="err-city"></span>
+		</td>
+		<td>* State:</td>
+		<td>
+			<!-- Filled by fetchStates() in validation.js using Fetch API -->
+			<select id="state" name="state" required
+				onchange="validateState(); saveField('state');">
+				<option value="">-- Loading... --</option>
+			</select>
+			<br><span class="error-msg" id="err-state"></span>
+		</td>
+		<td>* Zip:</td>
+		<td>
+			<input type="text" id="zip" name="zip" maxlength="5" required placeholder="00000"
+				oninput="validateZip();" onblur="saveField('zip');">
+			<br><span class="error-msg" id="err-zip"></span>
+		</td>
+	</tr>
+ 
+	<!-- BLOCK 4: Medical History -->
+	<tr><td colspan="6" class="section-header">Block 4 - Medical History and Preferences</td></tr>
+	<tr>
+		<td valign="top">Conditions:<br><em style="font-size:0.8em">(check all that apply)</em></td>
+		<td colspan="5">
+			<label><input type="checkbox" name="conditions" value="Diabetes"     onchange="saveConditions();"> Diabetes</label> &nbsp;
+			<label><input type="checkbox" name="conditions" value="Covid-19"     onchange="saveConditions();"> Covid-19</label> &nbsp;
+			<label><input type="checkbox" name="conditions" value="Asthma"       onchange="saveConditions();"> Asthma</label> &nbsp;
+			<label><input type="checkbox" name="conditions" value="Allergy"      onchange="saveConditions();"> Allergy</label> &nbsp;
+			<label><input type="checkbox" name="conditions" value="Heart Disease" onchange="saveConditions();"> Heart Disease</label> &nbsp;
+			<label><input type="checkbox" name="conditions" value="Hypertension" onchange="saveConditions();"> Hypertension</label>
+		</td>
+	</tr>
+	<tr>
+		<td>Gender:</td>
+		<td colspan="5">
+			<label><input type="radio" name="g" value="Male"   onchange="saveRadio('g');"> Male</label> &nbsp;
+			<label><input type="radio" name="g" value="Female" onchange="saveRadio('g');"> Female</label> &nbsp;
+			<label><input type="radio" name="g" value="Other"  onchange="saveRadio('g');"> Other</label>
+		</td>
+	</tr>
+	<tr>
+		<td>Vaccinated?</td>
+		<td colspan="5">
+			<label><input type="radio" name="v" value="Yes"   onchange="saveRadio('v');"> Yes</label> &nbsp;
+			<label><input type="radio" name="v" value="No"    onchange="saveRadio('v');"> No</label> &nbsp;
+			<label><input type="radio" name="v" value="Unsure" onchange="saveRadio('v');"> Unsure</label>
+		</td>
+	</tr>
+	<tr>
+		<td>Insurance?</td>
+		<td colspan="5">
+			<label><input type="radio" name="i" value="Yes" onchange="saveRadio('i');"> Yes</label> &nbsp;
+			<label><input type="radio" name="i" value="No"  onchange="saveRadio('i');"> No</label>
+		</td>
+	</tr>
+	<tr>
+		<td>Health Score:</td>
+		<td colspan="5">
+			<input type="range" id="healthScore" name="healthScore" min="1" max="10" value="5"
+				oninput="updateSlider(); saveField('healthScore');">
+			<span id="sliderLabel">5 out of 10</span>
+		</td>
+	</tr>
+	<tr>
+		<td valign="top">Symptoms / Notes:</td>
+		<td colspan="5">
+			<textarea id="symptoms" name="symptoms" rows="4" cols="55" maxlength="1000"
+				placeholder="Describe any current symptoms or notes for your doctor..."
+				onblur="validateSymptoms(); saveField('symptoms');"></textarea>
+			<br><span class="error-msg" id="err-symptoms"></span>
+		</td>
+	</tr>
+ 
+	<!-- BLOCK 5: Account Info -->
+	<tr><td colspan="6" class="section-header">Block 5 - Account Information</td></tr>
+	<tr>
+		<td>* User ID:</td>
+		<td colspan="5">
+			<input type="text" id="userID" name="userID" minlength="5" maxlength="20" required
+				onblur="fixUserID(); saveField('userID');">
+			<br><span class="error-msg" id="err-userID"></span>
+		</td>
+	</tr>
+	<tr>
+		<td>* Password:</td>
+		<td colspan="2">
+			<input type="password" id="password" name="password" minlength="8" maxlength="30" required
+				onblur="validatePassword();">
+			<br><span class="error-msg" id="err-password"></span>
+		</td>
+		<td>* Re-enter Password:</td>
+		<td colspan="2">
+			<input type="password" id="password2" name="password2" minlength="8" maxlength="30" required
+				onblur="validatePassword2();">
+			<br><span class="error-msg" id="err-password2"></span>
+		</td>
+	</tr>
+ 
+	<!-- Remember Me -->
+	<tr>
+		<td colspan="6" style="text-align:center; padding-top:8px; font-size:0.9em;">
+			<label>
+				<input type="checkbox" id="rememberMe" checked>
+				Remember me on this device
+			</label>
+		</td>
+	</tr>
+ 
+	<!-- Buttons (same as HW2) -->
+	<tr>
+		<td colspan="6" style="padding-top:14px; text-align:center;">
+			<input type="reset"   value="Clear and Start Over" onclick="doClear();">
+			&nbsp;
+			<input type="button"  value="Review"   onclick="showReview()">
+			&nbsp;
+			<input type="button"  value="Validate" onclick="validateAll()">
+			&nbsp;
+			<input type="submit" id="submitBtn" value="Submit" style="display:none;">
+		</td>
+	</tr>
+ 
+</table>
+</form>
+ 
+<br>
+<div id="reviewPanel"></div>
+<br><br>
+ 
+<!-- FIXED FOOTER: stays on screen while scrolling (content protection #2) -->
+<div id="fixed-footer">
+	ABC Medical &nbsp;|&nbsp; Fatima Qureshi &nbsp;|&nbsp; MIS 3371 &nbsp;|&nbsp; &copy; 2026
+	&nbsp;&nbsp;
+	<button onclick="alert('Email us at info@abcmedical.com or call (713) 555-0100')"
+		style="background:transparent; color:white; border:1px solid white; cursor:pointer; padding:3px 10px;">
+		Contact Us
+	</button>
+</div>
+ 
+</body>
+</html>
